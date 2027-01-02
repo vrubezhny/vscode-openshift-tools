@@ -107,3 +107,60 @@ suite('openshift toolkit Extension', () => {
         );
     });
 });
+
+suite('package.json contribution guards', () => {
+
+    test('every keybinding references a registered command', async () => {
+        const registered = new Set(await vscode.commands.getCommands(true));
+        const dead = (packagejson.contributes.keybindings ?? [])
+            .map((keybinding) => keybinding.command)
+            .filter((command) => !registered.has(command));
+        expect(dead).to.deep.equal([]);
+    });
+
+    test('every onCommand activation event references a registered command', async () => {
+        const registered = new Set(await vscode.commands.getCommands(true));
+        const dead = packagejson.activationEvents
+            .filter((event) => event.startsWith('onCommand:'))
+            .map((event) => event.slice('onCommand:'.length))
+            .filter((command) => !registered.has(command));
+        expect(dead).to.deep.equal([]);
+    });
+
+    test('no menu when clause mixes && and || without parentheses', () => {
+        const menus = packagejson.contributes.menus as unknown as Record<string, { command: string; when?: string }[]>;
+        const offenders: string[] = [];
+        for (const [menu, entries] of Object.entries(menus)) {
+            for (const entry of entries) {
+                if (entry.when?.includes('&&') && entry.when.includes('||') && !entry.when.includes('(')) {
+                    offenders.push(`${menu}: ${entry.command}`);
+                }
+            }
+        }
+        expect(offenders).to.deep.equal([]);
+    });
+
+    test('component commands that need a selected component are hidden from the palette', () => {
+        const palette = packagejson.contributes.menus.commandPalette as unknown as { command: string; when?: string }[];
+        const hidden = new Set(palette.filter((entry) => entry.when === 'false').map((entry) => entry.command));
+        const mustBeHidden = [
+            'openshift.component.describe',
+            'openshift.component.describe.palette',
+            'openshift.component.commands.command.run',
+            'openshift.component.commands.command.run.palette',
+            'openshift.component.debug',
+            'openshift.component.debug.palette',
+        ];
+        for (const command of mustBeHidden) {
+            expect(hidden.has(command), `${command} must be hidden from the command palette`).true;
+        }
+    });
+
+    test('every commandPalette entry is declared in the commands section', () => {
+        const declared = new Set((packagejson.contributes.commands as { command: string }[]).map((c) => c.command));
+        const palette = packagejson.contributes.menus.commandPalette as unknown as { command: string }[];
+        for (const entry of palette) {
+            expect(declared.has(entry.command), `${entry.command} must be declared in contributes.commands`).true;
+        }
+    });
+});

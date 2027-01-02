@@ -9,7 +9,9 @@ import { BaseTreeDataProvider } from './base/baseTreeDataProvider';
 import { Command, CommandProvider, ComponentDescription } from './devfile/componentTypeDescription';
 import { ComponentWorkspace, ComponentWorkspaceFolder } from './devfile/workspace';
 import { BindingRecord, loadBindingRecords } from './k8s/servicebinding/bindingStateFile';
+import { promptAddExistingComponent } from './componentsAddExisting';
 import { Component } from './openshift/component';
+import { clearComponentStates } from './openshift/componentStateFile';
 import { imagePath } from './util/utils';
 import { vsCommand } from './vscommand';
 
@@ -189,13 +191,25 @@ export class ComponentsTreeDataProvider extends BaseTreeDataProvider<ComponentIn
     static dataProviderInstance: ComponentsTreeDataProvider;
     public componentWorkspace = new ComponentWorkspace();
     private children : ComponentInfo[];
+    private readonly disposables: vsc.Disposable[] = [];
 
     private constructor() {
         super();
-        this.componentWorkspace.onDidChangeComponents(() => {
-            this.refresh();
-        });
-        Component.onDidStateChanged((ctx) => this.refresh(ctx));
+        this.disposables.push(
+            this.componentWorkspace.onDidChangeComponents((event) => {
+                clearComponentStates(event.removed);
+                this.refresh();
+            }),
+            Component.onDidStateChanged((ctx) => this.refresh(ctx)),
+        );
+    }
+
+    /**
+     * Releases the event subscriptions held by this provider; registered in the
+     * extension's subscription list so they are disposed on deactivation.
+     */
+    public dispose(): void {
+        this.disposables.splice(0).forEach((disposable) => disposable.dispose());
     }
 
     private refresh(contextPath?: string): void {
@@ -216,19 +230,15 @@ export class ComponentsTreeDataProvider extends BaseTreeDataProvider<ComponentIn
         ComponentsTreeDataProvider.instance.refresh();
     }
 
+    @vsCommand('openshift.componentsView.addExistingComponent')
+    public static async addExistingComponent(): Promise<void> {
+        await promptAddExistingComponent();
+    }
+
     @vsCommand('openshift.component.revealInExplorer')
     public static async revealInExplorer(context: ComponentWorkspaceFolder): Promise<void> {
         await vsc.commands.executeCommand('workbench.view.explorer',);
-        await vsc.commands.executeCommand('revealInExplorer', vsc.Uri.parse(context.contextPath));
-    }
-
-    createTreeView(id: string): vsc.TreeView<ComponentInfo> {
-        if (!this.treeView) {
-            this.treeView = vsc.window.createTreeView(id, {
-                treeDataProvider: this,
-            });
-        }
-        return this.treeView;
+        await vsc.commands.executeCommand('revealInExplorer', vsc.Uri.file(context.contextPath));
     }
 
     static get instance(): ComponentsTreeDataProvider {
@@ -253,7 +263,7 @@ export class ComponentsTreeDataProvider extends BaseTreeDataProvider<ComponentIn
 
         const result = this.componentWorkspace.getComponents();
         return Promise.resolve(result).then(async result1 => {
-            await vsc.commands.executeCommand('setContext', 'openshift.component.explorer.init', !result1?.length && result1.length === 0);
+            await vsc.commands.executeCommand('setContext', 'openshift.component.explorer.init', !result1?.length);
             this.children = result1.flatMap(f => new ComponentInfoRoot(f));
             return this.children;
         })

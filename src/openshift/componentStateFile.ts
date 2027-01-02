@@ -55,6 +55,18 @@ export function getComponentStateByContext(contextPath: string): ComponentDevSta
 }
 
 /**
+ * Drops cached state for components that left the workspace, so entries do not
+ * outlive the components they describe.
+ *
+ * @param removed workspace folders that were removed
+ */
+export function clearComponentStates(removed: readonly { contextPath: string }[]): void {
+    for (const folder of removed) {
+        componentStates.delete(folder.contextPath);
+    }
+}
+
+/**
  * Event emitter for component state changes.
  * Fires with the context path when any component's state changes.
  */

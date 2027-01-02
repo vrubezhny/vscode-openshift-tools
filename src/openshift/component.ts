@@ -171,13 +171,13 @@ export class Component extends OpenShiftItem {
     public static generateContextStateSuffixValue(folder: ComponentWorkspaceFolder): string {
         const state = componentStates.get(folder.contextPath);
         let contextSuffix = '';
-        if (state.devStatus) {
+        if (state?.devStatus) {
             contextSuffix = contextSuffix.concat('.').concat(state.devStatus);
         }
-        if (state.debugStatus) {
+        if (state?.debugStatus) {
             contextSuffix = contextSuffix.concat('.').concat(state.debugStatus);
         }
-        if (state.deployStatus) {
+        if (state?.deployStatus) {
             contextSuffix = contextSuffix.concat('.').concat(state.deployStatus);
         }
         return contextSuffix;
@@ -873,13 +873,6 @@ export class Component extends OpenShiftItem {
                 return createStartDebuggerResult(config.type, 'Debugger session has successfully started.');
             }
             return createStartDebuggerResult(config.type, 'Component has no ports forwarded.');
-    }
-
-    @vsCommand('openshift.component.revealContextInExplorer')
-    public static async revealContextInExplorer(context: ComponentWorkspaceFolder): Promise<void> {
-        requireArgument(context, 'component');
-        await commands.executeCommand('workbench.view.explorer');
-        await commands.executeCommand('revealInExplorer', context.contextPath);
     }
 
     @vsCommand('openshift.component.deploy')

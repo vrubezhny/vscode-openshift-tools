@@ -254,7 +254,6 @@
 		"onCommand:openshift.component.debug.palette",
 		"onCommand:openshift.resource.load",
 		"onCommand:openshift.resource.unInstall",
-		"onCommand:openshift.component.folder.create",
 		"onCommand:openshift.explorer.reportIssue",
 		"onCommand:openshift.explorer.switchContext",
 		"onCommand:clusters.openshift.project.openConsole",
@@ -605,6 +604,11 @@
 				"icon": "$(notebook-execute)"
 			},
 			{
+				"command": "openshift.component.commands.command.run.palette",
+				"title": "Run Component Command",
+				"category": "OpenShift"
+			},
+			{
 				"command": "openshift.open.developerConsole",
 				"title": "Open Console Dashboard",
 				"category": "OpenShift"
@@ -760,10 +764,6 @@
 				"category": "OpenShift"
 			},
 			{
-				"command": "openshift.component.revealContextInExplorer",
-				"title": "Reveal in Explorer"
-			},
-			{
 				"command": "openshift.component.revealInExplorer",
 				"title": "Reveal in Explorer",
 				"category": "OpenShift"
@@ -773,6 +773,12 @@
 				"title": "Refresh Components View",
 				"category": "OpenShift",
 				"icon": "$(refresh)"
+			},
+			{
+				"command": "openshift.componentsView.addExistingComponent",
+				"title": "Add Existing Component",
+				"category": "OpenShift",
+				"icon": "$(folder-opened)"
 			},
 			{
 				"command": "openshift.componentTypesView.registry.openInView",
@@ -1043,11 +1049,6 @@
 				"command": "openshift.explorer.refresh",
 				"key": "alt+shift+r",
 				"mac": "ctrl+shift+r"
-			},
-			{
-				"command": "openshift.component.lastPush",
-				"key": "alt+shift+p",
-				"mac": "ctrl+shift+p"
 			}
 		],
 		"submenus": [
@@ -1189,11 +1190,15 @@
 				},
 				{
 					"command": "openshift.component.describe",
-					"when": "view == openshiftComponentsView"
+					"when": "false"
 				},
 				{
 					"command": "openshift.component.commands.command.run",
-					"when": "view == openshiftComponentsView"
+					"when": "false"
+				},
+				{
+					"command": "openshift.component.commands.command.run.palette",
+					"when": "false"
 				},
 				{
 					"command": "openshift.open.developerConsole",
@@ -1205,7 +1210,11 @@
 				},
 				{
 					"command": "openshift.component.debug",
-					"when": "view == openshiftProjectExplorer"
+					"when": "false"
+				},
+				{
+					"command": "openshift.component.debug.palette",
+					"when": "false"
 				},
 				{
 					"command": "clusters.openshift.deploy.dc.showLog",
@@ -1297,10 +1306,6 @@
 				},
 				{
 					"command": "openshift.component.describe.palette",
-					"when": "false"
-				},
-				{
-					"command": "openshift.component.revealContextInExplorer",
 					"when": "false"
 				},
 				{
@@ -1530,6 +1535,11 @@
 				},
 				{
 					"command": "openshift.componentsView.refresh",
+					"when": "view == openshiftComponentsView",
+					"group": "navigation"
+				},
+				{
+					"command": "openshift.componentsView.addExistingComponent",
 					"when": "view == openshiftComponentsView",
 					"group": "navigation"
 				},
@@ -1839,11 +1849,6 @@
 					"group": "c4@5"
 				},
 				{
-					"command": "openshift.component.revealContextInExplorer",
-					"when": "view == openshiftProjectExplorer && viewItem =~ /openshift\\.component.*/ || viewItem == componentNotPushed",
-					"group": "c5@1"
-				},
-				{
 					"command": "openshift.component.dev",
 					"when": "view == openshiftComponentsView && viewItem =~ /openshift\\.component.*\\.dev-nrn.*/ && !(viewItem =~ /.*\\.dep-(?:str|run|stp).*/)",
 					"group": "c1@1"
@@ -1890,12 +1895,12 @@
 				},
 				{
 					"command": "openshift.component.binding.add",
-					"when": "view == openshiftComponentsView && viewItem =~ /openshift\\.component.*\\.dep-nrn.*/ || viewItem =~ /openshift\\.component.*\\.dep-run.*/",
+					"when": "view == openshiftComponentsView && (viewItem =~ /openshift\\.component.*\\.dep-nrn.*/ || viewItem =~ /openshift\\.component.*\\.dep-run.*/)",
 					"group": "c2@2"
 				},
 				{
 					"command": "openshift.component.binding.remove",
-					"when": "view == openshiftComponentsView && viewItem =~ /openshift\\.component.*\\.dep-nrn.*/ || viewItem =~ /openshift\\.component.*\\.dep-run.*/",
+					"when": "view == openshiftComponentsView && (viewItem =~ /openshift\\.component.*\\.dep-nrn.*/ || viewItem =~ /openshift\\.component.*\\.dep-run.*/)",
 					"group": "c2@3"
 				},
 				{

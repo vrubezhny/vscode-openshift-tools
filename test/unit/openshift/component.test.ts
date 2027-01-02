@@ -21,6 +21,7 @@ import { Project } from '../../../src/oc/project';
 import { CommandProvider } from '../../../src/devfile/componentTypeDescription';
 import { ComponentWorkspaceFolder, ComponentWorkspace } from '../../../src/devfile/workspace';
 import * as openShiftComponent from '../../../src/openshift/component';
+import { componentStates } from '../../../src/openshift/componentStateFile';
 import { Util } from '../../../src/util/async';
 import { Util as fsp } from '../../../src/util/utils';
 import { OpenShiftTerminalManager } from '../../../src/webview/openshift-terminal/openShiftTerminal';
@@ -238,14 +239,6 @@ suite('OpenShift/Component', function () {
         sandbox.restore();
     });
 
-    suite('reveal in explorer', () => {
-
-        test('called revealInExplorer with component\'s context', async () => {
-            await Component.revealContextInExplorer(componentItem1);
-            expect(commandStub).calledWith('revealInExplorer', componentItem1.contextPath);
-        });
-    });
-
     suite('deleteConfigurationFiles', function () {
 
         let subSandbox: sinon.SinonSandbox;
@@ -418,6 +411,32 @@ suite('OpenShift/Component', function () {
                 expect(componentCommandsCommandNode.getChildren).length(0);
                 const commandProvider = componentCommandsCommandNode as unknown as CommandProvider;
                 expect(commandProvider.getCommand).not.null;
+            }
+        });
+    });
+
+    suite('context state suffix', function () {
+
+        test('returns an empty suffix when no state is cached for the folder', () => {
+            const folder = {
+                contextPath: `${path.sep}no${path.sep}cached${path.sep}state`,
+            } as ComponentWorkspaceFolder;
+            expect(Component.generateContextStateSuffixValue(folder)).equals('');
+        });
+
+        test('concatenates the cached state values', () => {
+            const contextPath = `${path.sep}cached${path.sep}state${path.sep}suffix`;
+            componentStates.set(contextPath, {
+                devStatus: openShiftComponent.ComponentContextState.DEV,
+                deployStatus: openShiftComponent.ComponentContextState.DEP_RUNNING,
+            });
+            const folder = { contextPath } as ComponentWorkspaceFolder;
+            try {
+                expect(Component.generateContextStateSuffixValue(folder)).equals(
+                    `.${openShiftComponent.ComponentContextState.DEV}.${openShiftComponent.ComponentContextState.DEP_RUNNING}`,
+                );
+            } finally {
+                componentStates.delete(contextPath);
             }
         });
     });
@@ -753,7 +772,6 @@ suite('OpenShift/Component', function () {
             ['syncDevFiles', () => Component.syncDevFiles(missing)],
             ['openInBrowser', () => Component.openInBrowser(missing)],
             ['describe', () => Component.describe(missing)],
-            ['revealContextInExplorer', () => Component.revealContextInExplorer(missing)],
             ['deploy', () => Component.deploy(missing)],
             ['undeploy', () => Component.undeploy(missing)],
             ['deleteConfigurationFiles', () => Component.deleteConfigurationFiles(missing)],

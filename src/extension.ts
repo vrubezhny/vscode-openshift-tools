@@ -139,6 +139,7 @@ export async function activate(extensionContext: ExtensionContext): Promise<unkn
         ComponentTypesView.instance.createTreeView('openshiftComponentTypesView'),
         ServerlessFunctionView.getInstance(),
         ComponentsTreeDataProvider.instance.createTreeView('openshiftComponentsView'),
+        ComponentsTreeDataProvider.instance,
         setupWorkspaceDevfileContext(),
         window.registerWebviewViewProvider('openShiftTerminalView', OpenShiftTerminalManager.getInstance(), { webviewOptions: { retainContextWhenHidden: true, } }),
         ...registerYamlHandlers(),

@@ -57,6 +57,7 @@ export async function run(): Promise<void> {
     testFiles.push(...await testFinder('vscommand.test.js'));
     testFiles.push(...await testFinder('**/extension.test.js'));
     testFiles.push(...await testFinder('**/workspace.test.js'));
+    testFiles.push(...await testFinder('componentsView.test.js'));
     testFiles.push(...await testFinder('openshift/component.test.js'));
     testFiles.push(...await testFinder('openshift/cluster.test.js'));
     testFiles.push(...await testFinder('openshift/project.test.js'));

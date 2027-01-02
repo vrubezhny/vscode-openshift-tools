@@ -143,8 +143,8 @@ async function updateDevfileContext(_: unknown) {
     const devfileFolders: WorkspaceFolder[] = [];
     await Promise.all(
         folders.map(async (folder) => {
-            const devfilePath = path.join(folder.uri.fsPath, 'devfile.yaml');
-            if (await fs.pathExists(devfilePath)) {
+            const hasDevfile = DEVFILE_CANDIDATES.some((candidate) => isFile(path.join(folder.uri.fsPath, candidate)));
+            if (hasDevfile) {
                 devfileFolders.push(folder);
             }
         }),
@@ -165,7 +165,8 @@ export function setupWorkspaceDevfileContext(): Disposable {
     void updateDevfileContext(undefined);
     const devfileWatcher = workspace.createFileSystemWatcher(DEVFILE_GLOB_PATTERN);
     devfileWatcher.onDidCreate(updateDevfileContext);
+    devfileWatcher.onDidChange(updateDevfileContext);
     devfileWatcher.onDidDelete(updateDevfileContext);
-    workspace.onDidChangeWorkspaceFolders(updateDevfileContext);
-    return devfileWatcher;
+    const foldersListener = workspace.onDidChangeWorkspaceFolders(updateDevfileContext);
+    return Disposable.from(devfileWatcher, foldersListener);
 }
